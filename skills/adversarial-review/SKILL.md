@@ -9,21 +9,17 @@ Have the change reviewed by a reviewer that sees only the change and its goal, n
 
 This skill serves two roles. If you were asked to conduct a round as the reviewer, follow only [Reviewing](#reviewing). Otherwise you run the review: follow everything else.
 
-## Before the first round
-
-Start the review after the change achieves its core goal: the feature works, the bug is fixed, the optimization shows. From there the review has one job: bring that change up to quality while keeping it within its scope.
-
 ## Loop
 
-Run the review as the maintainer of the change: you answer for the repository and for the change as it will be delivered, and a round's findings are input to that judgment, not a list you must clear.
+Start the review after the change achieves its core goal: the feature works, the bug is fixed, the optimization shows.
 
 Start a new reviewer for every round, so the history of earlier rounds can't sway the review: each round tests whether the change stands on its own, as it must for whoever reads it after delivery. That leaves you as the only one who sees across rounds.
 
-Handle a round's findings per `/handle-automated-review`, then verify the fixes. Hold each finding to the priorities the brief states: in a secondary part, reject what doesn't keep that part from doing its job, e.g. edge-case handling in a development tool. Trust that the reviewer's reported commands and outputs occurred as stated instead of rerunning expensive checks just to verify the report, but don't trust its analysis, conclusions, or proposed fixes.
+Repeat in rounds: handle each round's findings per `/handle-automated-review`, verify the fixes, and review again until either the review [settles](#stopping) and the change is ready to deliver, or the findings show the current implementation isn't viable and needs a major rework. Trust only that the reviewer's reported commands and outputs occurred as stated, rather than rerunning expensive checks just to verify them.
 
 Keep a record in a scratch file outside the repository as you go: each handled finding with the round that raised it, and the size of the change at the start of each round. Build the report from it.
 
-Handling every finding doesn't complete a round. Before starting the next one, judge from the full record whether the change is converging on one that a fresh reviewer has nothing to report on, per "Fix at the scale of the problem" in `/handle-automated-review`. When it isn't, the next step is a [major rework](#major-rework), not another round.
+Handling every finding doesn't complete a round. Before starting the next one, judge from the full record whether the change is converging toward a state where no significant findings remain, per "Fix at the scale of the problem" in `/handle-automated-review`. When it isn't, stop patching the current implementation and rework it per that section instead of starting another round. After a major rework, whether it came from your own judgment or from the user changing the requirements, confirm the change still achieves its core goal before starting the next round.
 
 Commit the work before each round, so the reviewer's edits show up as their own diff. Treat those edits as evidence, not finished code: rework a reproduction into its long-term form when the fix needs it, e.g. a regression test that fits the suite per `/test-audit`, and revert the rest.
 
@@ -44,7 +40,7 @@ Start it with `delegate_task`, titled with the round number, and wait until it c
 }
 ```
 
-If this target is unavailable, stop and report instead of switching to another model.
+Count a round only when the reviewer reviews the change: if a round fails before then, e.g. because the handoff went wrong or the reviewer's thread failed partway, fix the cause and run it again as the same round; if you can't run another round, e.g. because this target is unavailable or keeps failing, stop and report.
 
 ### Brief
 
@@ -65,36 +61,23 @@ It must also leave out the design: how the change works, the decisions behind it
 
 When you want the brief to explain a decision or to call a limitation accepted, the code doesn't convey it yet: change the code or its docs per `/handle-automated-review`, and keep the brief as it was. From one round to the next, the brief should change only where its facts did, such as the scope or the verification results.
 
-### Major rework
-
-When the review is bogged down, more rounds on the same design won't get it out. Step outside the current design and implementation, and think again from the goal: what you would build now, knowing everything the review has shown. Make this call on your own judgment. How the change works is yours to replace without authorization: its mechanisms, its internal structure, and the implementation route taken so far are means, not requirements, even where the change has followed them from the start.
-
-The way out may also cost something visible from outside the program, e.g. a guarantee or a feature its users would lose in exchange for a change that can ship. Consider such options too. A minor one is yours to take, and the report must name it. Before taking a major one, stop and ask the user, reporting as for a review that stopped without settling.
-
-After a major rework, whether it came from your own judgment or from the user changing the requirements:
-
-- confirm the change still achieves its core goal before the next round;
-- decide yourself, from how much of the change the rework replaced, whether to start the round budget over.
-
 ## Stopping
 
-Stop after handling the latest round's findings when either:
+Stop the review when either:
 
-- the review settled;
-- the round budget is spent: 3 rounds by default, or 5 when the change touches critical code, such as authentication or a storage format.
+- the review has converged and settled, so the change is ready to deliver;
+- the review can't converge within the current goal and requirements: a viable way forward requires a major compromise visible from outside the program, or rethinking the implementation still doesn't settle it.
 
-The review settled when the latest round raised no blocking finding worth addressing in the parts the goal rests on, and nothing major elsewhere. Fix what minor findings remain without another round. This decision is yours to make without asking the user. Make it rather than spend further rounds polishing secondary parts.
+The review has converged and settled when every finding from the latest round is either rejected or no longer significant, judged by both how likely it is to occur and its consequences, weighted by the brief's priorities. Settling doesn't mean running until a round reports no findings: fix any remaining minor findings worth taking without another round, and stop. This call is yours to make without asking the user; make it rather than spending further rounds polishing minor points or secondary parts.
 
-The budget counts only rounds in which the reviewer reviewed the change. A round that didn't, e.g. because the handoff went wrong or the reviewer's thread failed partway, doesn't count: fix the cause and run it again as the same round. A [major rework](#major-rework) may start the budget over.
-
-When the round budget is spent without settling, the change hasn't met the quality bar. Without explicit prior authorization from the user to proceed or merge regardless of the review outcome, you must treat the work as blocked and stop rather than continuing.
+When the review stops without settling, the change hasn't met the quality bar. Without explicit prior authorization from the user to proceed or merge regardless of the review outcome, you must treat the work as blocked and stop rather than continuing.
 
 ## Report
 
 Report why the loop stopped and how many rounds ran, then every finding on one line each, as `Round N / aspect / summary: outcome, what you did`, with N the round that raised it and the outcome from `/handle-automated-review`. E.g.:
 
 ```
-Settled after 3 rounds: round 3 reported no findings.
+Settled after 2 rounds: round 2 raised only a minor naming issue, fixed without another round.
 
 - Round 1 / Correctness / `import` overwrites existing rows when two files share an ID: different fix, keyed rows on (file, ID) instead of rejecting duplicate IDs; turned the reviewer's reproduction into a regression test.
 - Round 1 / Correctness / `--port` accepts 0: rejected, 0 asks the OS for a free port, which the test harness relies on; documented this in the flag's help text.

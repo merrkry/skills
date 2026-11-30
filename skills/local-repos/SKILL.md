@@ -1,21 +1,20 @@
 ---
 name: local-repos
-description: Where local Git repositories live and how to set up clones and forks. Use when the user asks to clone or fork a repository, or when locating a local checkout, reading one as reference, or configuring Git remotes.
+description: How local Git repositories are organized, cloned, and connected to their remotes. Use when cloning or forking a repository, locating a local checkout, or configuring Git remotes.
 ---
 
-# Local Repositories
+# Local Git Repositories
 
-Local repositories are at `~/Projects/<owner>/<repo>`, e.g. `~/Projects/NixOS/nixpkgs`, and our own repos are under `merrkry`. Clone new repositories into the same layout.
+Local repositories live at `~/Projects/<owner>/<repo>`, e.g. `~/Projects/NixOS/nixpkgs`, and the user's own repositories are under `merrkry`. Clone new repositories into the same layout.
 
-Clone huge codebases with `--filter=blob:none`, and configure every remote of such a clone with `remote.<name>.promisor=true` and `remote.<name>.partialclonefilter=blob:none`.
+A local checkout may be stale: its branches can lag their remotes, and a fork can lag upstream.
+
+Use HTTPS remote URLs by default, not SSH.
+
+Clone a huge codebase with `--filter=blob:none`, and set `remote.<name>.promisor=true` and `remote.<name>.partialclonefilter=blob:none` on every remote of that clone.
 
 For forks:
 
 - Put the fork under the upstream owner, e.g. `~/Projects/NixOS/nixpkgs`.
-- Put it under `merrkry` instead for a hard fork or a renamed repo.
-- Name the fork remote `origin` and the upstream remote `upstream`.
-
-## Reading a checkout as reference
-
-A local checkout may be stale: its branches can lag their remotes, and a fork can lag upstream.
-Fetch freely, then read the up-to-date remote branch, e.g. `git grep <pattern> upstream/master` or `git show upstream/master:<path>`, leaving the working tree as it is.
+- Put a hard fork or a renamed repository under `merrkry` instead.
+- Name the fork's remote `origin` and the upstream remote `upstream`.

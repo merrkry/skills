@@ -1,6 +1,6 @@
 ---
 name: adversarial-review
-description: Review a change in rounds, each by a fresh Codex reviewer started through T3 Code, and handle the findings between rounds until the review settles. Use when asked to run an adversarial review, or to conduct one of its rounds as the reviewer.
+description: Review a change in rounds, each by a fresh reviewer started through T3 Code, and handle the findings between rounds until the review settles. Use when asked to run an adversarial review, or to conduct one of its rounds as the reviewer.
 ---
 
 # Adversarial Review
@@ -40,7 +40,12 @@ Start it with `delegate_task`, titled with the round number, and wait until it c
 }
 ```
 
-Count a round only when the reviewer reviews the change: if a round fails before then, e.g. because the handoff went wrong or the reviewer's thread failed partway, fix the cause and run it again as the same round; if you can't run another round, e.g. because this target is unavailable or keeps failing, stop and report.
+If `gpt-6.2-sol` is unavailable or flagged for cybersecurity, switch to a fallback `target` for the rest of the review, preferring one on a different provider than the current thread:
+
+- `{ "providerInstanceId": "claudeAgent", "model": "claude-opus-5-5", "options": { "effort": "high" } }`
+- `{ "providerInstanceId": "antigravity", "model": "gemini-4-neon", "options": { "thought_level": "high" } }`
+
+Count a round only when the reviewer reviews the change: on a handoff or transient failure, fix and retry as the same round; if no listed target can run, stop and report.
 
 ### Brief
 

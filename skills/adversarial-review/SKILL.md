@@ -13,13 +13,13 @@ This skill serves two roles. If you were asked to conduct a round as the reviewe
 
 Start the review after the change achieves its core goal: the feature works, the bug is fixed, the optimization shows.
 
-Start a new reviewer for every round, so the history of earlier rounds can't sway the review: each round tests whether the change stands on its own, as it must for whoever reads it after delivery. That leaves you as the only one who sees across rounds.
+Start a new reviewer for every round, so earlier rounds can't sway it: each round tests whether the whole change stands on its own, as it must for whoever reads it after delivery. That leaves you as the only one who sees across rounds.
 
-Repeat in rounds: handle each round's findings per `/handle-automated-review`, verify the fixes, and review again until either the review [settles](#stopping) and the change is ready to deliver, or the findings show the current implementation isn't viable and needs a major rework. Trust only that the reviewer's reported commands and outputs occurred as stated, rather than rerunning expensive checks just to verify them.
+Keep a scratch record outside the repository as you go: each handled finding with the round that raised it, and the size of the change at the start of each round. Build the report from it.
 
-Keep a record in a scratch file outside the repository as you go: each handled finding with the round that raised it, and the size of the change at the start of each round. Build the report from it.
+Each round, handle the findings per `/handle-automated-review` and verify the fixes yourself. Trust only that the reviewer's reported commands and outputs occurred as stated, rather than rerunning expensive checks just to verify them.
 
-Handling every finding doesn't complete a round. Before starting the next one, judge from the full record whether the change is converging toward a state where no significant findings remain, per "Fix at the scale of the problem" in `/handle-automated-review`. When it isn't, stop patching the current implementation and rework it per that section instead of starting another round. After a major rework, whether it came from your own judgment or from the user changing the requirements, confirm the change still achieves its core goal before starting the next round.
+Handling every finding doesn't finish a round. Before starting the next one, review the patched change against the full record per "Fix at the scale of the problem" in `/handle-automated-review`: prefer refactoring to prevent the class of issues structurally over keeping point fixes that leave room for adjacent bugs in later rounds. When the change isn't converging, abandon patching and rework the design. After a major rework, whether from your own judgment or changed requirements, confirm the change still achieves its core goal before resuming. Repeat until the loop [stops](#stopping).
 
 Commit the work before each round, so the reviewer's edits show up as their own diff. Treat those edits as evidence, not finished code: rework a reproduction into its long-term form when the fix needs it, e.g. a regression test that fits the suite per `/test-audit`, and revert the rest.
 
@@ -49,22 +49,22 @@ Count a round only when the reviewer reviews the change: on a handoff or transie
 
 ### Brief
 
-The brief must ask the reviewer to conduct a round per `/adversarial-review`, without restating the skill's requirements.
+Ask the reviewer to conduct a round per `/adversarial-review`, without restating the skill's requirements.
 
 Beyond that, the brief must contain only:
 
-- the baseline and the scope of the change, e.g. `origin/main...HEAD` plus uncommitted changes;
+- the original baseline and full scope of the change, e.g. `origin/main...HEAD` plus uncommitted changes;
 - the original problem, as the user or the issue stated it;
-- the goal of the change: the outcome its users can observe and the evidence that shows it, not the means the change uses to get there. Add a constraint only when it is part of that outcome: behavior that the program's users or the programs depending on it can see, or a requirement the user stated as a need rather than as a means;
-- what matters most: which parts of the change the goal rests on, and which are secondary, e.g. a development tool that comes with the change, so the reviewer spends its attention where a problem costs the most;
-- a few pointers into the existing code that we confirmed, e.g. entry points and key call sites: short hints that get the reviewer started fast, neither a complete map nor a description of how the change works;
-- the verification already done: that the change achieves its core goal and how we confirmed it, and the current state of the project's checks, e.g. "the full test suite passes", not what was added to get there.
+- the goal of the change: the observable outcome and the evidence that shows it, not the means used to get there. Include a constraint only when it is visible to users or callers, or stated by the user as a need rather than a means;
+- what matters most: which parts the goal rests on and which are secondary, e.g. a development tool, so the reviewer focuses where a problem costs most;
+- a few confirmed pointers into the code, e.g. entry points and key call sites: hints to get started fast, not a map or explanation of how the change works;
+- the verification already done: how we confirmed the core goal and the current state of project checks, e.g. "the full test suite passes", not what was added to get there.
 
-It must leave out earlier findings and how they were handled, and any intermediate state of the rework.
+It must leave out the round number, earlier rounds and findings, how they were handled, and any intermediate state of the rework. It must not ask the reviewer to verify earlier fixes, narrow the diff to recent commits, or confirm the change is ready, e.g. "verify the round 2 fixes in `abc..def`": that anchors it on those fixes and biases it toward signing off instead of finding bugs.
 
 It must also leave out the design: how the change works, the decisions behind it, and the limitations it accepts. The reviewer reads the design from the code and its docs, as every later reader will. A brief that explains or defends the design hides whether they convey it, and confines the reviewer to looking for bugs inside mechanisms it was told to take as given. E.g. state the goal as "importing a 1 GB file stays under 200 MB of memory, shown by the import benchmark", not as "rows are streamed through a bounded queue".
 
-When you want the brief to explain a decision or to call a limitation accepted, the code doesn't convey it yet: change the code or its docs per `/handle-automated-review`, and keep the brief as it was. From one round to the next, the brief should change only where its facts did, such as the scope or the verification results.
+When you want the brief to explain a decision or to call a limitation accepted, the code doesn't convey it yet: change the code or its docs per `/handle-automated-review`, and keep the brief as it was. From one round to the next, update the brief only where its facts changed, e.g. affected paths, pointers, or verification results.
 
 ## Stopping
 
@@ -73,9 +73,9 @@ Stop the review when either:
 - the review has converged and settled, so the change is ready to deliver;
 - the review can't converge within the current goal and requirements: a viable way forward requires a major compromise visible from outside the program, or rethinking the implementation still doesn't settle it.
 
-The review has converged and settled when every finding from the latest round is either rejected or no longer significant, judged by both how likely it is to occur and its consequences, weighted by the brief's priorities. Settling doesn't mean running until a round reports no findings: fix any remaining minor findings worth taking without another round, and stop. This call is yours to make without asking the user; make it rather than spending further rounds polishing minor points or secondary parts.
+The review has settled when a full round returns only findings that are rejected or no longer significant, judged by likelihood and consequences weighted by the brief's priorities; a round that only verified earlier fixes or skipped part of the diff doesn't settle it. Settling doesn't require a zero-finding round: fix any minor findings worth taking and stop, rather than spending extra rounds polishing minor points or secondary parts. This call is yours without asking the user or the reviewer.
 
-When the review stops without settling, the change hasn't met the quality bar. Without explicit prior authorization from the user to proceed or merge regardless of the review outcome, you must treat the work as blocked and stop rather than continuing.
+When the review stops without settling, the change hasn't met the quality bar: without explicit prior authorization from the user, you must treat the work as blocked and stop.
 
 ## Report
 
@@ -90,14 +90,14 @@ Settled after 2 rounds: round 2 raised only a minor naming issue, fixed without 
 - Round 2 / Quality / `retry_count` also counts the first attempt: as suggested, renamed to `attempt_count`.
 ```
 
-When the review stops without settling, the report must also cover:
+When the review stops without settling, also cover:
 
 - **Where findings concentrated**: which parts of the change drew the most issues and need rework.
 - **Why it didn't settle, and alternatives to propose**: why the review kept finding problems, along with concrete options that step outside the current approach for the user to decide on, e.g. dropping a guarantee or feature behavior, or taking a different implementation path.
 
 ## Reviewing
 
-Review the change the brief describes against its goal, and reply with your findings. The brief leaves the design out on purpose: read it from the code and its docs.
+Review the full change from scratch against its baseline and goal, even if the brief mentions earlier rounds or fixes, and reply with your findings. Don't judge whether the review has settled. The brief leaves the design out on purpose: read it from the code and its docs.
 
 - Trust the check and verification results the brief reports instead of rerunning them, and run only what confirms a specific finding.
 - Spend your attention on the parts the brief says the goal rests on. In a part it names as secondary, report only a problem that keeps that part from doing its job.
@@ -111,7 +111,6 @@ Review the change the brief describes against its goal, and reply with your find
 - Question whether each mechanism should exist, not only whether it works. No run can prove that one shouldn't, so the evidence for such a finding is: what the goal requires, how the goal is met without the mechanism or with a simpler one, and which code that would delete.
 - When several problems trace back to one mechanism, report the mechanism as one finding with the problems as its evidence. A finding per problem invites a patch per problem, each adding to the mechanism.
 - Request no change for a speculative risk that doesn't occur under the current code and setup, e.g. one that only matters after a future change or under a different deployment model.
-- Treat naming and doc quality problems as blocking like logic bugs, not as polish that can wait because the code works, e.g. inaccurate names, or verbose, unclear, or inconsistent docs.
-- Report only blocking findings, and leave out nitpicks and matters of taste. Every reported finding is blocking, so don't grade it with a severity, such as Major/Critical or P0/P1.
-- The count has no target: report none rather than pad with nitpicks, and report every blocking finding rather than only the most important few, since anything held back costs another round.
+- Treat naming and doc quality problems (e.g. inaccurate names, or verbose, unclear, or inconsistent docs) as blocking, not polish.
+- Report every blocking finding and leave out nitpicks and matters of taste. Don't grade findings by severity (e.g. Major/Critical, P0/P1), since every finding is blocking. The count has no target: report none if there are none, and don't hold any back, since anything omitted costs another round.
 - Report each finding with its aspect, location, problem, evidence, and suggested fix, and nothing else.

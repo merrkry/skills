@@ -30,7 +30,7 @@ Describe the outcome each part of the document wants. Leave routine procedures, 
 
 When a task needs several mechanical steps, e.g. multiple complex commands or conditional control flow, put them in a script instead of pseudo-code in natural language, and have the document say when to run it.
 
-Each part must give the agent:
+Each part should give the agent:
 
 - enough domain knowledge to decide the next action, or to know where to look it up;
 - a clear check for its own work, with effort the document bounds. When the output can't be verified cheaply, state how far the agent should go, e.g. "one manual run of the affected command is enough", so verification doesn't grow the task's scope.
@@ -43,24 +43,22 @@ Each part must give the agent:
 
 ## Requirement levels
 
-Give every requirement and guideline explicit semantics, as in an RFC. Reserve plain present-tense statements for facts, such as how the code behaves. Write anything the agent or the project is expected to do with a requirement word or as an imperative: "tests must pass before merging", not "tests pass before merging".
+Reserve plain present-tense statements for facts, such as how the code behaves. Write expected behavior as an imperative or with a requirement word: "tests must pass before merging", not "tests pass before merging". Keep facts, requirements, and assumptions apart: write "by default, carry the PR until it is merged", not "the endpoint is the merged PR".
 
-Use the RFC 2119 levels, in lowercase unless the document already uses uppercase. Treat a bare imperative as `should`, and write hard requirements with `must`.
-
-Keep facts, requirements, and assumptions apart. A default or an assumption is not a fact: write "by default, carry the PR until it is merged", not "the endpoint is the merged PR".
-
-Use requirement levels generously: they are the way to state how firmly a rule holds, and the way to express emphasis, rather than capitals, bold, or repetition. Keep the background behind a rule to the minimum the agent needs to make a judgment call, and leave out background the environment already provides.
+Use RFC 2119 levels in lowercase (unless the document already uses uppercase), treating a bare imperative as `should`. Reserve absolute requirements (`must`, `must not`) for rules whose violation would seriously derail the goal. For ordinary expectations, defeasible phrasing (a bare imperative, `should`, or qualifiers like `by default` and `prefer`) is more concise and natural, and gives the agent room to handle exceptions sensibly.
 
 ## Phrasing
 
-State the behavior you want: the main case and the principle behind it, leaving exceptions to the agent's judgment. Qualify a rule with an adverb or a short adverbial phrase, such as "usually" or "without explicit authorization", rather than spelling out its exceptions or attaching a long `unless` clause, which complicates the sentence. Describe a criterion rather than enumerating the cases it covers. An agent handed a list tends to match against it mechanically; given the principle, it can judge cases the list would have missed.
+Keep every passage concise, and state each rule once. Never emphasize a rule by piling on words, whether a long block of prose or repeating it across sections, nor with capitals or bold. When a rule isn't holding, make it sharper instead: upgrade it to `must` if it is truly non-negotiable, resolve ambiguity or contradictions elsewhere, give the brief motivation behind it, or add a counterexample.
 
-Examples are optional, and an example reads as emphasis. Give one only when the concept is abstract, or when a specific case must be judged without ambiguity, not to illustrate common knowledge.
+State the behavior you want: the main case and the principle behind it, leaving exceptions to the agent's judgment. Qualify a rule with a short phrase, such as "usually" or "without explicit authorization", rather than spelling out exceptions or attaching a long `unless` clause. Keep the background behind a rule to the minimum needed for a judgment call, and leave out what the environment already provides. Describe a criterion rather than enumerating the cases it covers: an agent handed a list tends to match against it mechanically, whereas the principle lets it judge cases the list would miss.
+
+Examples are optional, and an example reads as emphasis. Give one only when the concept is abstract, or when a specific case needs an unambiguous boundary, not to illustrate common knowledge.
 
 Add a counterexample where the required behavior differs from obvious common practice, e.g. "run tests with `scripts/test`, not `cargo test`: the script starts the database first". When revising a document after observing real runs, you may add a counterexample naming the behavior that went wrong.
 
 ## Revising
 
-The document must be concise and unambiguous. Prose has no static checks, so incremental edits leave ambiguity and contradictions behind more easily than in code.
+Keep the document concise and unambiguous. Prose has no static checks, so incremental edits leave ambiguity and contradictions behind more easily than in code.
 
 When revising, read the whole document, not just the part you're changing. Fix any passage that is ambiguous, redundant, contradicts another, or tells the agent what it would do anyway, including passages outside your change. Keep every fact and reason when rewording, especially recorded pitfalls. Leave passages that are already clear as they are.

@@ -113,15 +113,11 @@ When a fix is structural, use only the structural fix; don't also add an instruc
 
 ### Document only what code cannot say
 
-Write no comments or docs by default; add one only when the reader needs a fact the code cannot express.
+Aim for self-explanatory code. Don't write comments the reader can infer from the surrounding code.
 
-- **Prefer code over prose**: Express facts in names, types, error messages, assertions, or tests rather than comments. Fix surprising behavior in our own code instead of explaining it in prose; reserve surprise comments for things we can't change (dependencies, platforms, protocols).
-- **Audience and placement**:
-  - Doc comments serve callers: state the contract (behavior, invariants types don't express, failure modes, caller obligations) so it stays true if the body is rewritten.
-  - Inline comments serve maintainers: explain why this line is this way or what breaks if it changes, never what the next lines do.
-  - Prose docs serve someone arriving cold: cover concepts, usage, and cross-file decisions; point to entry points rather than restating code, file lists, flags, or exhaustive enumerations that drift. Load `/writing-agent-docs` for how to write them.
-  - Match the scope of existing nearby docs, and give each fact one home per audience (keep pointers elsewhere only for obligations, e.g. "new routes also need approval in infra").
-- **Describe the present**: Document only what exists in the current code; put history in commit messages and plans in TODOs or issues. Delete change-log prose ("now", "no longer", "replaced", "refactored", "will") and docs for removed abstractions. Keep the rule behind history and drop the story.
-- **Keep**: safety justifications, invariant/error/panic contracts, why the obvious approach fails, deliberate decisions, links to issues/specs/upstream bugs or copied upstream snippets, license/attribution notices, doctests, and project doc conventions.
-- **Cut**: restated signatures/types, body narration, change logs, commented-out code, completed TODOs, empty openers/step markers (`Note:`, `// Step 2`), unrelated cross-tours, test assert narration (name the case instead), hype/padding (`robust`, `seamless`, `simply`, `just`), and work-log doc files.
-- **Scope and review**: Apply these rules only to comments you write, edit, or make outdated; leave other existing comments alone unless revising a prose doc itself (follow `/writing-agent-docs`). Check each touched comment in order (true, needed, about current code, at the fact's home, clear at a glance) and cut on the first failure; shorten by cutting points rather than stripping connectives like "because" or "otherwise".
+- **Fix instead of documenting**: Fix surprising behavior in our own code rather than explaining it; reserve surprise comments for external constraints (dependencies, platforms, protocols).
+- **Doc comments**: Serve callers by stating the contract (behavior, invariants types don't express, failure modes, caller obligations) so it stays true if the body is rewritten.
+- **Inline comments**: Serve maintainers by explaining why the code is this way or what breaks if it changes (safety justifications, why the obvious approach fails, links to specs or upstream bugs), never what it does.
+- **Prose docs**: Serve someone arriving cold with concepts, usage, and cross-file decisions; point to entry points rather than restating details that drift. Load `/writing-agent-docs`.
+- **Describe the present**: Document only the current code; put history in commit messages and plans in TODOs or issues. Remove stale docs and change-log phrasing ("now", "no longer", "replaced", "will"); state any constraint that still applies directly, without the history that led to it.
+- **Scope and conventions**: Give each fact one home per audience, match nearby doc conventions, and preserve license/attribution notices and doctests. Apply these rules only to comments you write, edit, or make outdated; leave untouched comments alone unless revising a prose doc itself.

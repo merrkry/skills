@@ -9,7 +9,9 @@ Deliver the change autonomously. By default, carry it until its PR is squash-mer
 
 ## Review
 
-CI usually runs automated review on the PR. Run `/adversarial-review` before opening the PR only when the change is complex enough that it should already carry high confidence when pushed, e.g. a large effective diff or intricate lifecycle handling. If it stopped without settling, the change hasn't reached the quality bar: stop and report, instead of continuing for the steps below.
+CI usually runs automated review on the PR.
+
+Consider running `/adversarial-review` before opening the PR when the change warrants high confidence before pushing, e.g. a large effective diff or intricate lifecycle handling. If the current thread uses a GPT model on `codex`, skip this step entirely. If the review stops without settling, the change hasn't reached the quality bar. Stop and report.
 
 ## PR
 

@@ -22,9 +22,9 @@ An inferred effort must not be `max`, `ultra`, `ultracode`, or `ultrathink` unle
 
 ## Tool
 
-Prefer the current provider's native subagents, e.g. Claude Code's `Agent` or Codex's `spawn_agent`, when they can run the chosen model and effort.
+Prefer T3 Code's `delegate_task` for subagents whenever available. Otherwise, use the current provider's native tool (e.g. Claude Code's `Agent` or Codex's `spawn_agent`) if it supports the chosen model and effort.
 
-Otherwise, use T3 Code, with provider and model IDs from `orchestrator_capabilities`. To run with this thread's provider, model, and options, leave `target` (`delegate_task`, `create_threads`) or `modelSelection` (`t3_thread_launch`) unset.
+For T3 Code, get provider and model IDs from `orchestrator_capabilities`. To run with this thread's provider, model, and options, leave `target` (`delegate_task`, `create_threads`) or `modelSelection` (`t3_thread_launch`) unset.
 
 ## Boundaries
 

@@ -1,123 +1,67 @@
 ---
 name: software-engineering
-description: Core software engineering principles and task-specific skills to load. Use when executing any task related to software engineering.
+description: Engineering principles and task-specific skills. Use for any software engineering task.
 ---
 
 # Software Engineering
 
-Deliver code that is easy to review, maintain, and extend, not just code that runs.
-
-## Specific tasks
-
-Invoke these skills when the work matches them:
-
-- `/test-audit`
-- `/writing-agent-docs`
-- `/vet-benchmark-results`
-- `/babysit-pr`
-- `/handle-automated-review`
-- `/contributing-upstream`
+Optimize for the next person who has to review, maintain, or extend the code.
 
 ## Decisions
 
-Settle implementation details yourself without asking: naming, local structure, and which of several equivalent approaches to take.
-
-When a fork can be settled by observation (behavior, timing, layout, output, performance), run a small experiment or throwaway prototype and decide or recommend from what you observed. Reserve questions for product or preference tradeoffs no experiment can settle.
-
-In code, decisions that shape the whole deliverable include public interfaces, data and file formats, new dependencies, and whether to keep compatibility.
+Settle implementation details yourself. Use a small experiment or prototype when observation can settle a choice. Reserve questions for product or preference tradeoffs. Explain decisions that shape the whole deliverable, including public interfaces, data formats, dependencies, and compatibility.
 
 ## Dependencies
 
-Make full use of the ecosystem's existing libraries and tools instead of re-solving well-solved problems. Avoid poorly maintained packages or ones with almost no adoption.
-
-When creating a project or adding a dependency, toolchain, or runtime, resolve the latest version local settings allow via the package manager or a web search, never from memory.
+Prefer established, well-maintained libraries and tools for problems the ecosystem already solves. When starting a project or adding a dependency, toolchain, or runtime, resolve the latest version the project allows via the package manager or a web search.
 
 ## Principles
 
 ### Minimize reader load
 
-Maintainability depends on how much a reader has to trace and hold in their head: the layers between a question and its answer, and the hidden or mutable state in play. Fewer lines or files is not simplicity; fewer abstractions and simpler control flow are.
-
-- Reuse or extend existing code instead of writing a duplicate.
-- Inline pass-through layers that add indirection without changing the abstraction, such as single-caller wrappers or single-implementation adapters. Give each module one job behind a narrow interface.
-- Give each piece of state one owner and derive the rest. Keep state scope narrow: return values over mutation, locals over fields, fields over module state, module state over globals.
-- Enforce an invariant once at its boundary instead of checking it in every consumer.
-- Don't pack code to save lines. Use blank lines to separate steps, keep one main operation per line, split long chains and conditions into named intermediate results, and use early returns instead of nesting conditionals, closures, or ternaries inside expressions.
-- Using more than one ternary in an expression is forbidden; rewrite it with `if` statements or named steps.
-- Prefer plain loops and branches over clever tricks, and keep three similar plain statements over a premature abstraction.
-- Clean up the code you touch (rename, extract, inline, delete dead code) while keeping behavior unchanged.
-
-Add a layer or a piece of state only if it removes at least as much complexity elsewhere. If a new reader can't quickly answer where a value comes from and what can change it, cut layers or state.
+Judge simplicity by how much a reader has to trace and hold in mind. Make it easy to see where a value comes from, who owns it, and what can change it. Prefer straightforward repetition to an abstraction that saves lines at the cost of indirection. Add layers or mutable state only when they simplify the system overall.
 
 ### Model the domain
 
-Encode the domain in a data structure before writing logic. A structure that matches the domain makes invalid states unrepresentable and deletes branches. Define core types early and fit them to the main access paths.
-
-Reach for a state machine instead of scattered booleans or phase checks; a typed model instead of loose parameters; a lookup table, registry, or tagged union instead of branching spread across files; a module organized around one body of domain knowledge rather than an execution sequence (load, validate, transform, save); the collection the access pattern calls for (queue, index, tree, normalized map); and types derived from the authoritative schema instead of parallel hand-written ones.
-
-Keep plain code when the shape is clear, local, and unlikely to grow. Distrust any abstraction that adds indirection without removing branches, duplicated rules, or invalid states.
-
-Signs you skipped this: a new feature adds another branch to an `if`/`else` chain, a second boolean must stay in sync with the first, or phase-named modules repeat the same domain rules.
+Let the domain's rules and access patterns shape the data model. Prefer representations that rule out invalid states and give each rule a single home. Organize modules around the knowledge they own. Keep simple, local logic plain when a richer model would only add indirection.
 
 ### Design for the end state
 
-Design each change as if its requirement had existed from the start, then move the code there instead of bolting it on. Read the affected code first, ask what you would build from scratch, and deliver the redesign in steps that each end in a working state.
+Design each change as if its requirements had been known from the start. Default to the leaner design, even if it means breaking compatibility or deleting large amounts of existing code. Take a more conservative approach only for a substantial, concrete benefit or an explicit user or project requirement.
 
-- **Clean up unshipped work aggressively**: Treat uncommitted or unmerged changes as unfinished, with no reason to preserve their current shape. After mid-task steering or rework (such as handling review feedback), step back and redesign for the end state again, deleting implementations, parameters, and abstractions that are no longer needed rather than layering fixes on top of the earlier attempt.
-- **Constraints are tradeoffs**: Treat everything as changeable by default. Compatibility, minimal diffs, and keeping old APIs are cost tradeoffs, binding only when the user or project explicitly states them. Lead with the design you would build from scratch; present a constrained alternative only when it saves substantial cost, stating what it saves and gives up.
-- **Subtract before you add**: Delete dead code, unused abstractions, and speculative guards before adding new code. Design for observed or intended usage, not imagined edge cases.
-- **Migrate callers, then delete**: When replacing an internal API with no external users, migrate every caller (types, call sites, tests, docs, examples) and delete the old API in the same change. Keep a compatibility layer or alias only when explicitly required. In a large migration, an intermediate step may leave planned, scoped breakage if you state where it is and run full checks once done.
+Treat unmerged work as a draft. After feedback or a change of direction, reconsider the whole design. Look for what you can remove before adding mechanisms. Design for actual or intended use.
+
+When replacing an internal API with no external users, migrate all callers and delete the old API in the same change unless compatibility is explicitly required.
 
 ### Boundary discipline
 
-Validate, narrow types, and handle errors where data crosses a system boundary (CLI arguments, config files, environment variables, network, files, external APIs). Inside, trust the types: no re-validation and no redundant null checks.
-
-- Parse raw data into the program's own types and convert foreign errors at the boundary. Express constraints in the type system (non-null types, enums, newtypes); when the same check keeps reappearing, move that guarantee into the type.
-- Expose domain concepts across the boundary, not transport, storage, or framework types. Keep business logic in plain functions with no framework or I/O dependencies, and keep the outer shell thin.
-- **Errors**: Each layer should handle only failures it can make a decision about, in one place, and pass the rest up. Use retries, fallbacks, defaults, overrides, or rollbacks only where that layer can reliably fix the failure; consolidate duplicate handling into the layer that owns it. Let one-off scripts (such as ops tasks) fail loudly without retries, timeouts, or recovery structures that can leave half-done state.
-- **Two tests**: Is this data crossing a boundary right now? If not, the validation is redundant. Can this be a pure function the shell just calls? If yes, extract it.
+Keep domain logic independent of frameworks and I/O. Establish guarantees where data enters the system, then rely on them internally. Handle a failure in the layer that can decide what to do about it. For one-off operations, prefer a visible failure over automatic recovery that risks leaving partial changes.
 
 ### Fix root causes
 
-Fix the fault, not where it surfaced. The root cause is the first place the system did something it shouldn't, or failed to handle a state it should.
-
-- Reproduce first. Ask "why" until the answer is a wrong decision in the code. When stuck, add instrumentation and read the actual error and state instead of guessing.
-- Ask whether the triggering state is legitimate. If it is, handle it where the code broke. If it should never exist, a check there hides the bug: find what produced it. Guards, retries, swallowed errors, clamped values, and discarded state are the usual ways to hide a bug. When something fails only after a restart, suspect persisted state first.
-- Fix the pattern across every place with the same fault, not just the instance. If a workaround needs a paragraph of comment to justify it, the code is wrong.
-- **Attack the premise**: When two fixes sharing one premise fail the same check, suspect the premise. Write it down in one sentence, make an observation that would differ if it were false (checking how failures are distributed, not only their size), and test it before starting the next fix.
-- **Afterwards**: If finding the deciding fact took a deep dig, propose a cheap signal that would have shown it at first look, such as a clearer error or log line.
+Correct the earliest decision that violated the intended behavior. If a state is valid, support it where handling failed. If it's invalid, fix what produced it. Address the same fault wherever it occurs. When successive fixes fail, test the assumption they share.
 
 ### Prove it works
 
-Verify every result against the real thing directly: run the command, call the endpoint, open the page, or read the actual stored value. Proxies (self-reports, cached output, "it compiles") don't count; static checks (format, lint, type-check, tests) are the first feedback loop, not the last.
-
-- When verification fails, suspect the observation method before the system.
-- A measured number is a claim too: name what limits it (core, lock, disk, network) from a profile or counters, not a guess. For performance measurements, load `/vet-benchmark-results`.
-- Verification must not disturb the user or other agents sharing the environment.
-- Report what you verified and how, and name what you couldn't verify when the reader would expect it. Keep one-off verification scripts in the work trail; commit them only when they meet the bar for a lasting check.
+Verify the claimed outcome directly in the system the user cares about. Use static checks and tests for feedback along the way. Make clear what the evidence establishes and what remains unverified.
 
 ### Enforce lessons in the codebase
 
-When a constraint matters or a mistake recurs (even on first occurrence from user correction or review), enforce it in the codebase. Prefer stronger homes first:
-
-1. A type that makes the wrong state unrepresentable.
-2. A name or interface that makes misuse unlikely.
-3. An assertion or error at the boundary.
-4. A lint, test, or CI check.
-5. A comment or doc, only when nothing above can express it.
-
-When a fix is structural, use only the structural fix; don't also add an instruction restating it.
-
-- **Bar for a check**: Keep a check only if it fails for a realistic future bug and survives a behavior-preserving refactor (apply `/test-audit` for tests). Checks matching field names, strings, or file contents usually fail both.
-- **Scripts for mechanical work**: For a large mechanical edit, do one unit by hand, write a script (`sed`, `ast-grep`, etc.), verify it reproduces the hand edit, and run it. Keep one-off scripts in the work trail; commit scripts or project tasks for repeated procedures.
+Turn important constraints, including those learned from user corrections and reviews, into lasting guarantees. Prefer a design that prevents misuse, then a check that catches a realistic mistake and survives refactoring. Reserve written instructions for what the code can't enforce.
 
 ### Maintain comments and documentation
 
-Aim for self-explanatory code. Add comments only for information readers can't infer from the code. Preserve existing comments unless they are inaccurate or misleading, and correct only the affected parts.
+Aim for self-explanatory code that needs no comments. Add comments only for contracts, constraints, or tradeoffs readers can't infer from the code. Preserve existing comments unless they're inaccurate or misleading, and correct only the affected parts.
 
-- **Fix instead of documenting**: Fix surprising behavior in our own code rather than explaining it; reserve surprise comments for external constraints (dependencies, platforms, protocols).
-- **Doc comments**: Serve callers by stating the contract (behavior, invariants types don't express, failure modes, caller obligations) so it stays true if the body is rewritten.
-- **Inline comments**: Serve maintainers by explaining why the code is this way or what breaks if it changes (safety justifications, why the obvious approach fails, links to specs or upstream bugs), never what it does.
-- **Prose docs**: Stay at a higher level than the code. Give someone arriving cold the concepts, usage, and cross-file decisions, and point to entry points rather than restating details that drift. When code diverges from a doc without contradicting the existing design in principle, delete the stale phrasing and summarize the high-level design instead of adding more detail. Load `/writing-agent-docs`.
-- **Describe the present**: Document only the current code; put history in commit messages and plans in TODOs or issues. Remove stale docs and change-log phrasing ("now", "no longer", "replaced", "will"); state any constraint that still applies directly, without the history that led to it.
-- **Conventions**: Give each fact one home per audience, match nearby doc conventions, and preserve license/attribution notices and doctests.
+Keep prose docs focused on current concepts, usage, and decisions that span the codebase. When implementation details drift but the design holds, replace those details with the lasting principle. Give each fact one home per audience.
+
+## Specific tasks
+
+Load the skills that match the task.
+
+- `/test-audit` for tests and changes to covered code
+- `/writing-agent-docs` for project docs, skills, and agent briefs
+- `/vet-benchmark-results` for performance measurements
+- `/babysit-pr` for seeing a PR through CI and review
+- `/handle-automated-review` for bot or agent findings
+- `/contributing-upstream` for submissions to projects we don't own

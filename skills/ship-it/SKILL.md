@@ -21,10 +21,7 @@ Run `/babysit-pr` until its loop ends.
 
 Squash-merge when CI passes on the latest push and every actionable item is handled. The squash commit should describe the final change. Respect branch protection and required reviews, without bypasses such as `gh pr merge --admin`.
 
-Stop before merging and report when:
-
-- `/babysit-pr` ended on a human maintainer's comment;
-- the repository isn't ours: follow `/contributing-upstream` and stop at the PR.
+If an unexpected issue arises that you can't resolve on your own, leave the PR unmerged, explain the blocker, and wait for the user's input.
 
 ## Report
 

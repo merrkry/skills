@@ -1,41 +1,25 @@
 ---
 name: contributing-upstream
-description: Conventions for posting to projects we don't own. Use when opening a discussion, issue, or pull request on an upstream repository, or emailing its maintainers or mailing list.
+description: Submission and approval rules. Use for issues, discussions, PRs, or email to projects we don't own.
 ---
 
-# Contributing upstream
+# Contributing Upstream
 
-Write every report or contribution so an upstream maintainer can act on it without knowing anything about our setup.
+Assume maintainers know their project and nothing about our setup. Give them just enough evidence to verify the problem or act on the contribution.
 
-Before writing, search existing issues, discussions, and PRs, and link the related ones.
+## Upstream conventions
 
-## Follow upstream's rules
+Check upstream's rules for the venue, format, and AI disclosure. Follow links in the repository to policies maintained elsewhere. Security reporting policies take precedence. Search for and link related issues, discussions, and PRs.
 
-Read upstream's contributor docs: general contributing guidelines, issue and PR templates, and LLM usage policy. They decide:
+## Self-contained reports
 
-- the venue, e.g. questions and proposals in discussions, bugs in issues, changes as PRs;
-- the required format, e.g. template sections, commit message style, sign-off, changelog entries;
-- the LLM usage disclosure. When the docs ask for one, add it in the form and place they require.
+Keep local details private. Write any example configuration from scratch. Describe expected and actual behavior through upstream's own interfaces. Support a defect report with at least one of the following.
 
-For security-related reports, follow upstream's security disclosure process first; it overrides the venue and format above.
+- A minimal reproduction you ran and confirmed on a clean setup.
+- An explanation of where upstream's code goes wrong, with links pinned to the relevant commit.
 
-## Write it self-contained
-
-Our use case is the trigger, never the content. Leave out every local detail, such as our hosts, paths, repo layout, and the story of how we hit the problem. When a reproduction needs configuration, write a fresh minimal one from scratch instead of trimming ours.
-
-Assume the maintainer has full context on their project. Give only the minimal evidence needed to verify the report or carry out the fix, and leave out the rest. When reporting a defect, include at least one of:
-
-- **Code logic analysis.** Walk through upstream's code path and point to where the behavior goes wrong, citing permalinks pinned to a commit SHA.
-- **Minimal reproduction.** Give the smallest steps or snippet that show the behavior on a clean setup. Run it yourself and confirm it reproduces before posting.
-
-State expected and actual behavior in terms of upstream's own interfaces.
-
-When the problem involves another service or project, link its documentation or code for each claim about its behavior.
+Link the documentation or code behind claims about other projects or services.
 
 ## Posting
 
-Before posting a long text, such as a PR body, an issue, or an email, show the user the full text and get their confirmation.
-
-Without explicit authorization, you must not send anything through a channel that doesn't support editing or retracting, such as email or a mailing list.
-
-Open PRs as drafts by default.
+Open PRs as drafts by default. Show the user the full draft of any long submission and get confirmation before posting. You must have explicit authorization to send email, post to mailing lists, or use other channels where messages can't be edited or retracted.

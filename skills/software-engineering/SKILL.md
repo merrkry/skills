@@ -111,13 +111,13 @@ When a fix is structural, use only the structural fix; don't also add an instruc
 - **Bar for a check**: Keep a check only if it fails for a realistic future bug and survives a behavior-preserving refactor (apply `/test-audit` for tests). Checks matching field names, strings, or file contents usually fail both.
 - **Scripts for mechanical work**: For a large mechanical edit, do one unit by hand, write a script (`sed`, `ast-grep`, etc.), verify it reproduces the hand edit, and run it. Keep one-off scripts in the work trail; commit scripts or project tasks for repeated procedures.
 
-### Document only what code cannot say
+### Maintain comments and documentation
 
-Aim for self-explanatory code. Don't write comments the reader can infer from the surrounding code.
+Aim for self-explanatory code. Add comments only for information readers can't infer from the code. Preserve existing comments unless they are inaccurate or misleading, and correct only the affected parts.
 
 - **Fix instead of documenting**: Fix surprising behavior in our own code rather than explaining it; reserve surprise comments for external constraints (dependencies, platforms, protocols).
 - **Doc comments**: Serve callers by stating the contract (behavior, invariants types don't express, failure modes, caller obligations) so it stays true if the body is rewritten.
 - **Inline comments**: Serve maintainers by explaining why the code is this way or what breaks if it changes (safety justifications, why the obvious approach fails, links to specs or upstream bugs), never what it does.
 - **Prose docs**: Stay at a higher level than the code. Give someone arriving cold the concepts, usage, and cross-file decisions, and point to entry points rather than restating details that drift. When code diverges from a doc without contradicting the existing design in principle, delete the stale phrasing and summarize the high-level design instead of adding more detail. Load `/writing-agent-docs`.
 - **Describe the present**: Document only the current code; put history in commit messages and plans in TODOs or issues. Remove stale docs and change-log phrasing ("now", "no longer", "replaced", "will"); state any constraint that still applies directly, without the history that led to it.
-- **Scope and conventions**: Give each fact one home per audience, match nearby doc conventions, and preserve license/attribution notices and doctests. Apply these rules only to comments you write, edit, or make outdated; leave untouched comments alone unless revising a prose doc itself.
+- **Conventions**: Give each fact one home per audience, match nearby doc conventions, and preserve license/attribution notices and doctests.

@@ -48,7 +48,7 @@ Leave out round history and requests to verify earlier fixes. They focus attenti
 
 ### Between rounds
 
-Treat reviewer edits as evidence. Revert them by default and keep reproductions only when they meet `/test-audit`. Trust the reported commands and outputs, but judge the conclusions yourself.
+Treat reviewer edits as evidence. Revert them by default, keeping a reproduction only when it catches a realistic regression and survives refactoring. Trust the reported commands and outputs, but judge the conclusions yourself.
 
 Load `/handle-automated-review` and apply it to each round's findings in light of earlier rounds. Verify your fixes and confirm the core goal again after major rework.
 
@@ -63,7 +63,7 @@ Report the round count and stopping reason. Give one line per finding with its r
 
 ## Reviewing
 
-Review the full change against its original goal, including correctness, performance, clarity, and test quality per `/test-audit`. Trust the reported checks. Run only what helps establish a finding. Leave bugs unfixed and list any edits you made to reproduce them.
+Review the full change against its original goal, including correctness, performance, clarity, and whether tests independently verify real behavior and survive refactoring. Trust the reported checks. Run only what helps establish a finding. Leave bugs unfixed and list any edits you made to reproduce them.
 
 Report all blocking findings grounded in the current code and setup, without severity grades. For supporting code, report only problems that keep it from serving its purpose. Group problems with a common cause into one finding so the host can address them together.
 

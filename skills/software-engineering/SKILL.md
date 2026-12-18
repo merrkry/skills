@@ -1,6 +1,6 @@
 ---
 name: software-engineering
-description: Engineering principles and task-specific skills. Use for any software engineering task.
+description: Engineering principles for design, testing, benchmarks, and docs. Use for any software engineering task.
 ---
 
 # Software Engineering
@@ -45,6 +45,27 @@ Correct the earliest decision that violated the intended behavior. If a state is
 
 Verify the claimed outcome directly in the system the user cares about. Use static checks and tests for feedback along the way. Make clear what the evidence establishes and what remains unverified.
 
+For performance claims, confirm the intended work ran inside the timed region, check outputs, and count failures. One labeled run is enough for a requested ballpark estimate; for comparisons and decisions, apply the full bar:
+
+- Set the decision threshold and estimate the noise floor before measuring, and compare production-equivalent workloads and tuning (any configuration difference limits the claim).
+- Alternate options for at least five runs each; treat a gap within run-to-run variation as no measurable difference.
+- Explain the bottleneck using a profile or counters from a separate run, traced to the code and checked against hardware limits and the affected share of work. Put microbenchmarks in context with the measured operation's share of the end-to-end path users wait on.
+
+Lead performance reports with the verdict, median, range, units, run count, and bottleneck. Call the result inconclusive and name the missing evidence if the work or outputs are unverified, a configuration is untuned, or the bottleneck is unknown.
+
+### Test for confidence
+
+Judge a test by the confidence it adds: keep it when it catches a realistic bug in this project that would otherwise go undetected and survives a behavior-preserving refactor.
+
+Test observable behavior through the outermost real entry point where results are easy to check precisely, going deeper when setup or observation becomes costly; avoid shaping production code around test access. Test how this project uses its dependencies and test mechanisms independently of their current settings, unless the setting itself is part of the contract. Prefer extending an existing test to duplicating its coverage.
+
+- **Independent expectations**. Derive expected results from the contract rather than copying implementation logic.
+- **Real behavior**. Use mocks and fixtures to set up conditions; production code must perform the behavior under test, and assertions should check its effect.
+- **Specific evidence**. Assert exactly what the test claims; a rejection test should distinguish the intended reason from an unrelated failure.
+- **Behavior changes**. For a bug fix, add a regression case that fails before the fix and passes after, and fix the code rather than weakening a valid failing test. For a new requirement where prior behavior was intentional, update expectations to the new contract and apply the usual bar for new coverage. For a removal, delete obsolete cases and skip tests that merely assert the old implementation is gone.
+
+Before deleting an existing test, check the code, related tests, and history to understand what regression it guards against. Protect the last check of a contract other code relies on, even if it is slow, static, or implementation-specific. Identify what else covers it or why coverage is unnecessary, and remove code kept alive solely by that test; when unsure, keep the test and explain the uncertainty.
+
 ### Enforce lessons in the codebase
 
 Turn important constraints, including those learned from user corrections and reviews, into lasting guarantees. Prefer a design that prevents misuse, then a check that catches a realistic mistake and survives refactoring. Reserve written instructions for what the code can't enforce.
@@ -54,14 +75,3 @@ Turn important constraints, including those learned from user corrections and re
 Aim for self-explanatory code that needs no comments. Add comments only for contracts, constraints, or tradeoffs readers can't infer from the code. Preserve existing comments unless they're inaccurate or misleading, and correct only the affected parts.
 
 Keep prose docs focused on current concepts, usage, and decisions that span the codebase. When implementation details drift but the design holds, replace those details with the lasting principle. Give each fact one home per audience.
-
-## Specific tasks
-
-Load the skills that match the task.
-
-- `/test-audit` for tests and changes to covered code
-- `/writing-agent-docs` for project docs, skills, and agent briefs
-- `/vet-benchmark-results` for performance measurements
-- `/babysit-pr` for seeing a PR through CI and review
-- `/handle-automated-review` for bot or agent findings
-- `/contributing-upstream` for submissions to projects we don't own

@@ -16,7 +16,7 @@ Settle the configuration by how much of it is given, from any source:
 3. **None**: use this thread's model and effort. A simpler task may take a lower model from the same family, or a lower effort:
    - Claude: Haiku < Sonnet < Opus < Fable.
    - GPT: Luna < Terra < Sol < Astra.
-   - Gemini: Hydrogen < Neon. Ignore other models on `antigravity`.
+   - Gemini: Helium < Neon. Ignore other models on `antigravity`.
 
 An inferred effort must not be `max`, `ultra`, `ultracode`, or `ultrathink` unless this thread already runs at `max`.
 

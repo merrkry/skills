@@ -27,11 +27,9 @@ Let the domain's rules and access patterns shape the data model. Prefer represen
 
 ### Design for the end state
 
-Design each change as if its requirements had been known from the start. Default to the leaner design, even if it means breaking compatibility or deleting large amounts of existing code. Take a more conservative approach only for a substantial, concrete benefit or an explicit user or project requirement.
+Design each change for actual or intended use, as if its requirements had been known from the start. Treat compatibility as a deliberate tradeoff rather than a default: preserve old interfaces, formats, or structures only when compatibility is explicitly required (e.g., dedicated end-to-end compatibility tests, a 1.0 semver guarantee, or an explicit user or project requirement) or brings a substantial, concrete benefit. Otherwise, treat unmerged, unreleased, pre-stability, and internal code as changeable drafts: default to the leaner design, migrate callers, and delete superseded APIs and paths in the same change instead of implicitly preserving old structure.
 
-Treat unmerged work as a draft. After feedback or a change of direction, reconsider the whole design. Look for what you can remove before adding mechanisms. Design for actual or intended use.
-
-When replacing an internal API with no external users, migrate all callers and delete the old API in the same change unless compatibility is explicitly required.
+Control net growth in non-test production code, not raw diff size. Actively refactor baseline code, introduce simplifying abstractions, and delete obsolete paths rather than bolting workarounds onto existing structure. Reconsider the whole design and aim to shrink net production code rather than layering patches, especially when revising or building on an existing change (e.g., addressing review feedback, changing direction, or taking over a handoff).
 
 ### Boundary discipline
 

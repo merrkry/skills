@@ -70,6 +70,6 @@ Turn important constraints, including those learned from user corrections and re
 
 ### Maintain comments and documentation
 
-Aim for self-explanatory code that needs no comments. Add comments only for contracts, constraints, or tradeoffs readers can't infer from the code. Preserve existing comments unless they're inaccurate or misleading, and correct only the affected parts.
+Aim for self-explanatory code with no comments. Add comments only for contracts, constraints, or tradeoffs readers can't infer from the code. Preserve existing comments unless they're inaccurate or misleading, and correct only the affected parts.
 
-Keep prose docs focused on current concepts, usage, and decisions that span the codebase. When implementation details drift but the design holds, replace those details with the lasting principle. Give each fact one home per audience.
+It is costly to keep prose docs and code consistent. Write prose docs very sparingly. You may suggest when the change is worth documenting, but do not add new documents or sections without explicit instruction. Keep prose docs focused on current concepts, usage, and decisions that span the codebase. When implementation evolves, replace details with the lasting principle rather than piling on more behavioral details or changelog entries.

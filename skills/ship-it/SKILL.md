@@ -7,6 +7,10 @@ description: Take a change all the way to a PR squash-merged into the default br
 
 Deliver the change autonomously. By default, carry it until its PR is squash-merged into the default branch.
 
+## Cleanup
+
+If the design or code change has gone through multiple iterations, clean it up before the PR. Clean up temporary scaffolding or superseded paths, and organize commits. Rewrite from scratch if needed. Inspect the whole diff and rerun related checks.
+
 ## Review
 
 CI usually runs automated review on the PR.

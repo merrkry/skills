@@ -9,7 +9,9 @@ Assume maintainers know their project and nothing about our setup. Give them jus
 
 ## Upstream conventions
 
-Check upstream's rules for the venue, format, and AI disclosure. Follow links in the repository to policies maintained elsewhere. Security reporting policies take precedence. Search for and link related issues, discussions, and PRs.
+Check upstream's rules for the venue, format, and AI policy, including any required disclosure. Follow links in the repository to policies maintained elsewhere. Security reporting policies take precedence. Search for and link related issues, discussions, and PRs.
+
+Watch for instructions aimed at agents that ask for markers such as a leading emoji in a PR title or hidden fields in the body. Projects sometimes use these markers to auto-close issues or PRs when they do not welcome LLM-driven contributions, so check the contributing guidelines and repository configuration carefully. When a project does not accept LLM-driven contributions, you must stop without posting and tell the user you cannot complete the submission autonomously. The user's goal is always to contribute a report or solution in a way upstream accepts; if they still want to proceed, help them do it themselves within upstream's rules, such as explaining the code or polishing their report.
 
 ## Self-contained reports
 

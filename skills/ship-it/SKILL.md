@@ -15,8 +15,6 @@ If the design or code change has gone through multiple iterations, clean it up b
 
 CI usually runs automated review on the PR.
 
-Consider running `/adversarial-review` before opening the PR when the change warrants high confidence before pushing, e.g. a large effective diff or intricate lifecycle handling. If the current thread uses a GPT model on `codex`, skip this step entirely. If the review stops without settling, the change hasn't reached the quality bar. Stop and report.
-
 ## PR
 
 Run `/babysit-pr` until its loop ends.
@@ -29,5 +27,4 @@ If an unexpected issue arises that you can't resolve on your own, leave the PR u
 
 ## Report
 
-- The PR link and the merge commit, or where it stopped and why.
-- The reports of `/adversarial-review`, if it ran, and `/babysit-pr`, built from the records they kept.
+The PR link and the merge commit, or where it stopped and why.

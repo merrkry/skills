@@ -19,15 +19,17 @@ Search related issues and PRs. In the PR body, use closing keywords (such as `Cl
 
 ## Babysit
 
-Prefer event-driven notifications, falling back to polling every 250 seconds.
+Prefer event-driven notification tools, falling back to polling every 250 seconds.
 
-Handle all outstanding CI failures and actionable feedback together, including unresolved threads, review bodies, and top-level comments. For bot feedback, load `/handle-automated-review`.
+Handle all outstanding CI failures and actionable feedback.
 
-Keep the history readable as a series of complete changes. Fold fixes into their original commits and batch them into a single `--force-with-lease` push.
+If the project has automated review, load `/handle-automated-review` skill and handle all review findings. Push will usually trigger a new round of review, handle all of them until they pass. Treat a rate-limited service as having no new feedback.
 
 If a human maintainer comments, finish the fixes locally without pushing or replying, and stop for the user's review.
 
-Stop babysitting when CI passes on the latest push and every actionable item is handled. Treat a rate-limited service as having no new feedback.
+Keep the history readable as a series of complete changes. Fold fixes into their original commits and batch them into a single `--force-with-lease` push.
+
+Stop babysitting when CI passes on the latest push and every actionable item is handled.
 
 ## Merge
 

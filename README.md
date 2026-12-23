@@ -8,7 +8,7 @@
 [sources.merrkry-skills]
 github = "merrkry/skills"
 
-[skills.ship-it]
+[skills.pr-delivery]
 source = "merrkry-skills"
-path = "skills/ship-it"
+path = "skills/pr-delivery"
 ```

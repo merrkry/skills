@@ -20,7 +20,7 @@ For explicit invocation only, set both `disable-model-invocation: true` in SKILL
 
 ## Requirements and phrasing
 
-Distinguish facts from instructions and defaults from hard requirements. Use lowercase RFC 2119 terms. Treat bare imperatives as `should`. Reserve `must` and `must not` for rules essential to the outcome.
+Distinguish facts from instructions and defaults from hard requirements. Use lowercase RFC 2119 terms. Treat bare imperatives as `should`. Use `only` or `must` for rules essential to the outcome.
 
 ## Revise for intent
 

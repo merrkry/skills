@@ -1,6 +1,6 @@
 ---
 name: scheduled-wait
-description: Wait for long-running tasks such as builds or CI runs by polling briefly or handing off to a T3 Code scheduled watcher thread. Use when waiting on work that has no event-driven completion tool.
+description: Wait for long-running tasks such as builds or CI runs by polling briefly or handing off to a T3 Code scheduled watcher thread. Use when no other suitable tools available for long waiting.
 ---
 
 # Scheduled Wait

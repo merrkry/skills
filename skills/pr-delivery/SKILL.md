@@ -39,4 +39,6 @@ After merging, follow up on related issues and PRs not fully resolved: update th
 
 ## Report
 
-Report the PR link and merged commit on the target branch. Keep a clean finish to one sentence; when stopped early or blocked, lead with what is preventing progress, what remains local, and what would unblock it.
+Report the PR link with title, and the merged commit on the target branch, as well as links to related issues/PRs.
+
+Keep the report minimal if no substantial blockers have been encountered.
